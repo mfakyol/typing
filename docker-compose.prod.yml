@@ -1,0 +1,36 @@
+# Production stack — behind the host's nginx (which terminates TLS).
+#
+#   - server : Express API (results + leaderboard + history), uses shared mongo
+#   - client : static SPA (nginx), proxies /api to the server
+#
+#   1. cp .env.example .env   &&   set MONGO_URI
+#   2. docker network create shared      # once on the host, if not already
+#   3. docker compose -f docker-compose.prod.yml up -d --build
+#
+# Only the client is published, on 127.0.0.1:8088.
+
+services:
+  server:
+    build: ./server
+    environment:
+      - PORT=5002
+      - NODE_ENV=production
+      - MONGO_URI=${MONGO_URI:?set MONGO_URI in .env}
+    networks:
+      - default
+      - shared
+    expose:
+      - "5002"
+    restart: unless-stopped
+
+  client:
+    build: ./client
+    depends_on:
+      - server
+    ports:
+      - "127.0.0.1:8088:80"
+    restart: unless-stopped
+
+networks:
+  shared:
+    external: true

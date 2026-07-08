@@ -1,0 +1,101 @@
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&family=Lexend:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+:root,
+[data-theme="serika"] {
+  --bg: #323437;
+  --main: #e2b714;
+  --caret: #e2b714;
+  --text: #d1d0c5;
+  --sub: #646669;
+  --sub-alt: #2c2e31;
+  --error: #ca4754;
+  --error-extra: #7e2a33;
+}
+
+[data-theme="carbon"] {
+  --bg: #0f0f0f;
+  --main: #f66e0d;
+  --caret: #f66e0d;
+  --text: #e6e6e6;
+  --sub: #555555;
+  --sub-alt: #1a1a1a;
+  --error: #da3333;
+  --error-extra: #791717;
+}
+
+[data-theme="nord"] {
+  --bg: #2e3440;
+  --main: #88c0d0;
+  --caret: #88c0d0;
+  --text: #d8dee9;
+  --sub: #4c566a;
+  --sub-alt: #3b4252;
+  --error: #bf616a;
+  --error-extra: #7d3b41;
+}
+
+[data-theme="dracula"] {
+  --bg: #282a36;
+  --main: #bd93f9;
+  --caret: #bd93f9;
+  --text: #f8f8f2;
+  --sub: #6272a4;
+  --sub-alt: #21222c;
+  --error: #ff5555;
+  --error-extra: #a13b3b;
+}
+
+[data-theme="light"] {
+  --bg: #e9ecef;
+  --main: #4c6ef5;
+  --caret: #4c6ef5;
+  --text: #212529;
+  --sub: #adb5bd;
+  --sub-alt: #dee2e6;
+  --error: #e03131;
+  --error-extra: #ffa8a8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Lexend", ui-sans-serif, system-ui, sans-serif;
+  transition: background 0.2s ease, color 0.2s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono {
+  font-family: "Roboto Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* Blinking typing caret */
+@keyframes caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+.caret {
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+/* thin scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sub) transparent;
+}
