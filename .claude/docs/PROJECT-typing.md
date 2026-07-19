@@ -32,48 +32,49 @@ Notes unique to **this** repo. General standards live in the sibling docs
     (history). There is **no** `User` collection.
 
 ## API surface (3 routes + health)
-- `POST /api/results` — submit a finished run. Server whitelists + clamps every field
-  (`clamp`/`clean` helpers); rejects when `clientId`/`mode` missing or `wpm <= 0`.
+- `POST /api/results` — submit a finished run. Zod-validated + whitelisted/clamped in
+  `results.service`; rejects when `clientId`/`mode` missing or `wpm` not in `(0, 400]`.
+  Rate-limited (30/min per IP) via `submitLimiter`.
 - `GET /api/leaderboard?mode=&range=&limit=` — best result **per `clientId`** for a mode
-  (Mongo `$group`), `range=today|all`, `limit` capped at 100.
+  (Mongo `$group`), `range=today|all`, `limit` capped at 100. Query is lenient: bad
+  values fall back to defaults (Zod `.catch`).
 - `GET /api/history?clientId=` — that player's 50 most-recent results + per-mode bests.
-- `GET /health` — currently returns `{ status: "ok" }` without checking Mongo.
+- `GET /health` — reflects DB connectivity (503 + `{ status: "degraded" }` when Mongo
+  is disconnected).
 
-## Client architecture
-- Test engine lives in `client/src/lib/useTypingTest.ts` (the core hook): word
-  generation, keystroke handling, live WPM/consistency sampling, and result assembly.
-- `lib/words.ts` generates the word stream (common-word pool, optional punctuation /
-  numbers), mirroring Monkeytype's generation. `time` mode types from a rolling batch;
-  `words` mode types a fixed count.
-- `lib/themes.ts` swaps a `data-theme` attribute + CSS variables (`--main`, `--sub`, …);
-  themes persisted in `localStorage`. `lib/clientId.ts` owns the anonymous id + name.
-- `lib/api.ts` is the only IO layer (typed `fetch` wrappers); submit is fire-and-forget
-  (`.catch(() => {})`) so a failed POST never blocks the UI.
-- Components: `Header`, `ConfigBar`, `TypingArea`, `Results`, `Chart`, `Leaderboard`.
-- Some UI copy is Turkish (e.g. "yeni test") and hardcoded — no i18n layer yet.
+## Backend layout (server/src)
+Layered per `backend-file-structure.md`, one-way deps
+`routes → middleware → controllers → services → models`:
+- `config/` — `env.ts` (Zod-validated env, fail-fast), `db.ts` (connect/disconnect/health).
+- `schemas/results.schema.ts` — Zod request DTOs; types via `z.infer`.
+- `routes/`, `controllers/`, `services/results.service.ts` (framework-agnostic),
+  `models/Result.ts`, `errors/AppError.ts`, `middleware/` (`validate`, `rateLimit`,
+  `errorHandler`+`notFound`).
+- `app.ts` builds the app (helmet, locked CORS, body limit, routes) — import in tests;
+  `index.ts` connects Mongo, listens, wires graceful shutdown.
+- Validated data flows controller-ward on `res.locals.validated`.
 
-## Known gaps vs. the standards (targets for the refactor)
-The current code predates these docs. When refactoring, bring it in line:
-- **Server is a single `index.ts`** — no `config/routes/controllers/services/models/
-  schemas/errors` split, no `app.ts`/`index.ts` separation. Validation is hand-rolled
-  `clamp`/`clean` instead of **Zod schemas** (`z.infer` for types).
-- **No `helmet`**, CORS is wide-open `cors()` (should lock to the client origin),
-  and there is **no rate limiting** on `POST /api/results` (abuse/spam vector).
-- **No graceful shutdown**, `console.error` instead of structured logging, and the
-  health check doesn't reflect DB connectivity.
-- **No test suite** anywhere (no Vitest / `supertest` / `mongodb-memory-server` on the
-  server; none on the client either). Don't claim tests exist in docs/README.
-- **Client** uses a flat `lib/` mixing hooks + services + utils, and **no `@/` path
-  alias** — imports are relative. Target the `frontend-structure.md` layout
-  (`hooks/`, `services/`, `utils/`, `schemas/`, `stores/` as needed) with a `@/` alias.
+## Client architecture (client/src)
+Structured per `frontend-structure.md`; all intra-`src` imports use the `@/` alias
+(configured in `tsconfig.json` + `vite.config.ts`).
+- `hooks/useTypingTest.ts` — the core engine: word generation, keystroke handling, live
+  WPM/consistency sampling, result assembly. `hooks/useTheme.ts` owns theme state.
+- `utils/words.ts` (word stream, Monkeytype-style; `time` = rolling batch, `words` =
+  fixed count), `utils/themes.ts` (`data-theme` + CSS vars), `utils/clientId.ts`
+  (anonymous id + name).
+- `services/results.service.ts` — the only IO layer; returns a discriminated
+  `ApiResult<T>` (`{ success, data } | { success, error }`) instead of throwing. Submit
+  is still fire-and-forget so a failed POST never blocks the UI.
+- `types/` — shared domain (`typing.ts`) + API DTOs (`api.ts`).
+- `components/typing/` (`TypingArea`, `ConfigBar`, `Results`, `Chart`),
+  `components/layout/Header`; `pages/TestPage` + `pages/LeaderboardPage` compose them.
+- User-facing copy (mostly Turkish) is centralized in `i18n/strings.ts` (single locale).
 
 ## Conventions for this repo/owner
 - **Do not add a `Co-Authored-By` trailer** to commits (owner preference).
 - Prefer small, single-concern commits.
 
 ## Open follow-ups (not yet done)
-- Refactor server into the layered structure + Zod validation + central error model.
-- Add `helmet`, locked CORS, and rate-limiting on result submission.
-- Graceful shutdown, DB-aware health check, structured logging (pino).
-- Restructure `client/src/lib` per `frontend-structure.md` and add the `@/` alias.
-- Add backend tests (Vitest + supertest + mongodb-memory-server).
+- Structured logging (pino) instead of `console.*` on the server.
+- Backend tests (Vitest + supertest + mongodb-memory-server); client has no test suite.
+- Real i18n (multiple locales) — `i18n/strings.ts` is currently a single-locale dict.
