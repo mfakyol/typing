@@ -1,4 +1,5 @@
-import { THEMES, type Theme } from "../lib/themes";
+import { THEMES, type Theme } from "@/utils/themes";
+import { t } from "@/i18n/strings";
 
 interface Props {
   name: string;
@@ -17,7 +18,8 @@ export function Header({ name, onName, theme, onTheme, view, onView }: Props) {
         className="mono text-2xl font-bold"
         style={{ color: "var(--main)" }}
       >
-        keeb<span style={{ color: "var(--text)" }}>type</span>
+        {t.brand.keeb}
+        <span style={{ color: "var(--text)" }}>{t.brand.type}</span>
       </button>
 
       <div className="flex items-center gap-2 text-sm">
@@ -25,14 +27,14 @@ export function Header({ name, onName, theme, onTheme, view, onView }: Props) {
           onClick={() => onView(view === "test" ? "leaderboard" : "test")}
           className="mono rounded px-2 py-1"
           style={{ color: view === "leaderboard" ? "var(--main)" : "var(--sub)" }}
-          title="Leaderboard"
+          title={t.nav.leaderboardTitle}
         >
-          🏆 leaderboard
+          {t.nav.leaderboard}
         </button>
         <input
           value={name}
           onChange={(e) => onName(e.target.value)}
-          placeholder="isim"
+          placeholder={t.nav.namePlaceholder}
           maxLength={20}
           className="mono w-24 rounded px-2 py-1 outline-none"
           style={{ background: "var(--sub-alt)", color: "var(--text)" }}
@@ -43,9 +45,9 @@ export function Header({ name, onName, theme, onTheme, view, onView }: Props) {
           className="mono rounded px-2 py-1 outline-none"
           style={{ background: "var(--sub-alt)", color: "var(--text)" }}
         >
-          {THEMES.map((t) => (
-            <option key={t} value={t}>
-              {t}
+          {THEMES.map((th) => (
+            <option key={th} value={th}>
+              {th}
             </option>
           ))}
         </select>

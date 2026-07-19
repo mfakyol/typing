@@ -47,24 +47,24 @@ export function TypingArea({ words, typed, active }: Props) {
         style={{ transform: `translateY(${-offset}px)`, transition: "transform 0.15s ease" }}
       >
         {words.map((word, i) => {
-          const t = typed[i] ?? "";
+          const typ = typed[i] ?? "";
           const isActive = i === active;
-          const len = Math.max(word.length, t.length);
+          const len = Math.max(word.length, typ.length);
           const nodes = [];
           for (let j = 0; j < len; j++) {
-            if (isActive && j === t.length) nodes.push(<Caret key={`c${j}`} />);
+            if (isActive && j === typ.length) nodes.push(<Caret key={`c${j}`} />);
             let color = "var(--sub)"; // untyped
             let ch = word[j] ?? "";
-            if (j < t.length) {
-              if (j < word.length) color = t[j] === word[j] ? "var(--text)" : "var(--error)";
+            if (j < typ.length) {
+              if (j < word.length) color = typ[j] === word[j] ? "var(--text)" : "var(--error)";
               else {
                 color = "var(--error-extra)";
-                ch = t[j];
+                ch = typ[j];
               }
             }
             nodes.push(<Char key={j} ch={ch} color={color} />);
           }
-          if (isActive && t.length >= len) nodes.push(<Caret key="cend" />);
+          if (isActive && typ.length >= len) nodes.push(<Caret key="cend" />);
 
           return (
             <span

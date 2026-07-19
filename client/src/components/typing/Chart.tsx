@@ -1,4 +1,5 @@
-import type { ChartSample } from "../lib/useTypingTest";
+import type { ChartSample } from "@/types/typing";
+import { t } from "@/i18n/strings";
 
 // Minimal dependency-free WPM-over-time line chart (raw vs net wpm).
 export function Chart({ data }: { data: ChartSample[] }) {
@@ -8,13 +9,13 @@ export function Chart({ data }: { data: ChartSample[] }) {
   if (data.length < 2) {
     return (
       <div className="mono text-sm" style={{ color: "var(--sub)" }}>
-        Grafik için daha uzun bir test gerekiyor.
+        {t.chart.needLonger}
       </div>
     );
   }
   const maxWpm = Math.max(...data.map((d) => Math.max(d.wpm, d.raw)), 10);
   const maxT = data[data.length - 1].t;
-  const x = (t: number) => pad.l + (t / maxT) * (W - pad.l - pad.r);
+  const x = (tv: number) => pad.l + (tv / maxT) * (W - pad.l - pad.r);
   const y = (v: number) => pad.t + (1 - v / maxWpm) * (H - pad.t - pad.b);
   const line = (key: "wpm" | "raw") =>
     data.map((d, i) => `${i === 0 ? "M" : "L"}${x(d.t)},${y(d[key])}`).join(" ");

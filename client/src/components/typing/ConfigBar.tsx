@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import type { TestConfig } from "../lib/useTypingTest";
+import type { TestConfig } from "@/types/typing";
+import { t } from "@/i18n/strings";
 
 const TIME_AMOUNTS = [15, 30, 60, 120];
 const WORD_AMOUNTS = [10, 25, 50, 100];
@@ -39,17 +40,17 @@ export function ConfigBar({ config, onChange }: Props) {
       style={{ background: "var(--sub-alt)" }}
     >
       <Item active={config.punctuation} onClick={() => set({ punctuation: !config.punctuation })}>
-        @ punctuation
+        {t.config.punctuation}
       </Item>
       <Item active={config.numbers} onClick={() => set({ numbers: !config.numbers })}>
-        # numbers
+        {t.config.numbers}
       </Item>
       <span style={{ color: "var(--sub-alt)" }}>|</span>
       <Item active={config.type === "time"} onClick={() => set({ type: "time", amount: 30 })}>
-        time
+        {t.config.time}
       </Item>
       <Item active={config.type === "words"} onClick={() => set({ type: "words", amount: 25 })}>
-        words
+        {t.config.words}
       </Item>
       <span style={{ color: "var(--sub-alt)" }}>|</span>
       {amounts.map((a) => (

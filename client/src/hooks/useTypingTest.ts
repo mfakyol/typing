@@ -1,32 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { generateWords } from "./words";
-
-export interface TestConfig {
-  type: "time" | "words";
-  amount: number;
-  punctuation: boolean;
-  numbers: boolean;
-}
-
-export interface ChartSample {
-  t: number; // second
-  wpm: number;
-  raw: number;
-  err: number;
-}
-
-export interface TestResult {
-  wpm: number;
-  raw: number;
-  accuracy: number;
-  consistency: number;
-  correct: number;
-  incorrect: number;
-  extra: number;
-  missed: number;
-  durationMs: number;
-  chart: ChartSample[];
-}
+import { generateWords } from "@/utils/words";
+import type { ChartSample, TestConfig, TestResult } from "@/types/typing";
 
 type Status = "idle" | "running" | "done";
 

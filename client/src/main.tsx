@@ -1,8 +1,8 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import App from "./App";
-import { applyTheme, getTheme } from "./lib/themes";
-import "./index.css";
+import App from "@/App";
+import { applyTheme, getTheme } from "@/utils/themes";
+import "@/index.css";
 
 applyTheme(getTheme());
 
