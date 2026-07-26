@@ -7,6 +7,8 @@ so you can track progress over time.
 
 **Live demo:** [typing.fatihakyol.com](https://typing.fatihakyol.com)
 
+![typing screenshot](assets/screenshot.png)
+
 ## Features
 
 **Test**
